@@ -18,7 +18,7 @@ jobs:
     name: Test and package
     runs-on: macos-26 # Apple Silicon
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Toolchain
         run: |
@@ -34,7 +34,7 @@ jobs:
           codesign -v build/PassCopy.app
           lipo -archs build/PassCopy.app/Contents/MacOS/PassCopy
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: PassCopy-${{ github.sha }}
           path: build/PassCopy.zip
