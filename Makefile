@@ -21,7 +21,8 @@ app: build
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	cp $(BIN) $(APP)/Contents/MacOS/PassCopy
 	cp Resources/Info.plist $(APP)/Contents/Info.plist
-	if [ -f Resources/AppIcon.icns ]; then cp Resources/AppIcon.icns $(APP)/Contents/Resources/AppIcon.icns; fi
+	cp Resources/AppIcon.icns $(APP)/Contents/Resources/AppIcon.icns
+	xattr -cr $(APP)
 	codesign --force --sign - $(APP)
 
 install: app

@@ -127,7 +127,7 @@ enum Snapshots {
                               styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
         window.titlebarAppearsTransparent = true
         window.appearance = NSAppearance(named: appearance)
-        let hosting = NSHostingView(rootView: view.tint(Theme.accent))
+        let hosting = NSHostingView(rootView: view.tint(Theme.accent).background(Color(nsColor: .windowBackgroundColor)))
         hosting.frame = NSRect(origin: .zero, size: size)
         window.contentView = hosting
         window.orderFrontRegardless()

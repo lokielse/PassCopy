@@ -22,8 +22,8 @@ struct PasswordGeneratorView: View {
             .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(0.05)))
             HStack {
                 Text("Length").font(.system(size: 12)).foregroundStyle(.secondary)
-                Slider(value: $length, in: Double(PasswordGenerator.lengthRange.lowerBound)...Double(PasswordGenerator.lengthRange.upperBound), step: 1)
-                Text("\(Int(length))").font(.system(size: 12, design: .monospaced)).frame(width: 24, alignment: .trailing)
+                Slider(value: $length, in: Double(PasswordGenerator.lengthRange.lowerBound)...Double(PasswordGenerator.lengthRange.upperBound))
+                Text("\(Int(length.rounded()))").font(.system(size: 12, design: .monospaced)).frame(width: 24, alignment: .trailing)
             }
             Toggle("Symbols", isOn: $includeSymbols).toggleStyle(.checkbox).font(.system(size: 12))
             Button("Use Password") { onUse(generated) }
@@ -31,11 +31,11 @@ struct PasswordGeneratorView: View {
         }
         .padding(16)
         .frame(width: 340)
-        .onChange(of: length) { regenerate() }
+        .onChange(of: Int(length.rounded())) { regenerate() }
         .onChange(of: includeSymbols) { regenerate() }
     }
 
     private func regenerate() {
-        generated = PasswordGenerator.generate(length: Int(length), includeSymbols: includeSymbols)
+        generated = PasswordGenerator.generate(length: Int(length.rounded()), includeSymbols: includeSymbols)
     }
 }
