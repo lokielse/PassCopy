@@ -151,6 +151,20 @@ Storage: the user was open to either macOS Keychain or an encrypted file with a 
 - **Export** saves a copy of the encrypted vault file (`.passcopy`) wherever the user chooses. It is encrypted with the current master password. No plaintext is ever exported.
 - **Import** has the user choose a `.passcopy` file and enter *that file's* master password. If it decrypts, show "This will replace your current N items with M items from the file" and ask for confirmation. Then replace the current vault. The imported vault's master password becomes the current master password, and if Touch ID is enabled the Keychain copy of the key is refreshed. *(Builder's call on semantics: replace, not merge. It's the simple, predictable behavior for backup/restore and moving machines.)*
 
+## UI/UX quality bar (explicit user requirement)
+
+The user's words: the UI/UX must be **refined and closely imitate 1Password**. This is a primary requirement, not polish to do later. Match the *feel and layout conventions* of 1Password 8 for Mac; do not copy its logo, icons, or other proprietary assets.
+
+- **Quick Access panel:** borderless rounded panel (~12pt corner radius) with a system vibrancy material (`.hudWindow`/`.popover`-like) and a soft shadow, ~640pt wide. Large search field (~20pt font) with a leading magnifier and no visible text-field chrome. A hairline separator, then results. The selected row is a rounded, accent-tinted highlight inset from the edges, not a full-width system selection bar. A compact footer shows keyboard hints as small keycap-styled labels.
+- **Motion:** the panel appears with a quick fade + slight scale (≈120–150 ms) and dismisses faster. Selection changes are instant and never animate lag behind the keyboard. A "Copied" confirmation shows briefly (checkmark + text) before the panel closes.
+- **Typography and spacing:** SF Pro system font. Consistent 8pt spacing grid. Titles in primary weight, usernames in secondary color. No truncation glitches; long titles truncate in the middle or tail cleanly.
+- **Item avatars:** rounded-square letter tiles with a deterministic pleasant color per title, to give the list the visual rhythm of 1Password's item icons.
+- **Management window:** unified/transparent titlebar, a sidebar-style list with a search field on top, and a detail pane laid out as a card of labeled fields (label small and secondary above or left of value). Hover reveals per-field copy affordances. The password is shown in a monospaced font when revealed, with character coloring for digits/symbols like 1Password.
+- **Empty and locked states** are designed, not blank: a friendly empty-vault illustration/text with an "Add password" button; a lock screen with an app glyph, a Touch ID button, and a password field.
+- **Dark and light mode** both look right; follow the system appearance.
+- **Keyboard-first everywhere:** every primary action has a shortcut. Focus never lands somewhere surprising. `⌘N` new item, `⌘E` edit, `⌘F` focus search in the management window.
+- The plan must include a visual review step: screenshots of each screen in light and dark mode, compared against the bar above.
+
 ## Data and security design
 
 - **Vault location:** `~/Library/Application Support/PassCopy/vault.passcopy`.
