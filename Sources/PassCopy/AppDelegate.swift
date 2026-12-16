@@ -9,12 +9,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var lockTriggers: LockTriggers?
     private var quickAccess: QuickAccessController!
     private var hotKey: GlobalHotKey?
+    private var settingsWindow: SettingsWindowController!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let session = Session(file: VaultFile(url: Self.vaultURL), keyStore: KeychainVaultKeyStore(), biometrics: LABiometricAuth())
         services = AppServices(session: session, clipboard: ClipboardManager(pasteboard: SystemPasteboard()))
         mainWindow = MainWindowController(services: services)
         services.openMainWindow = { [weak self] in self?.mainWindow.show() }
+        settingsWindow = SettingsWindowController(services: services)
+        services.openSettings = { [weak self] in self?.settingsWindow.show() }
         quickAccess = QuickAccessController(services: services)
         hotKey = GlobalHotKey(keyCode: GlobalHotKey.quickAccess.keyCode, modifiers: GlobalHotKey.quickAccess.modifiers) { [weak self] in
             self?.quickAccess.toggle()

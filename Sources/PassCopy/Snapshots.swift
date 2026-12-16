@@ -69,6 +69,9 @@ enum Snapshots {
         Scene(name: "quick-access-empty", size: QuickAccessController.panelSize) { s in quickAccess(s, query: "zzz", moveDown: 0) },
         Scene(name: "quick-access-copied", size: QuickAccessController.panelSize) { s in quickAccess(s, query: "", moveDown: 0, copied: true) },
         Scene(name: "quick-access-locked", size: QuickAccessController.panelSize) { s in quickAccess(s, query: "", moveDown: 0) },
+        Scene(name: "settings", size: CGSize(width: 480, height: 470)) { s in
+            AnyView(SettingsView().environment(s).environment(s.session))
+        },
         Scene(name: "generator", size: CGSize(width: 340, height: 230)) { _ in
             AnyView(PasswordGeneratorView(onUse: { _ in }))
         },
