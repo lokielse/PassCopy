@@ -23,7 +23,7 @@ make dist     # build/PassCopy.zip for copying to another Mac
 
 PassCopy is not signed with an Apple Developer ID, so macOS blocks it the first time.
 
-1. Copy `build/PassCopy.zip` to the other Mac and unzip it.
+1. Download `PassCopy.zip` from the [latest release](https://github.com/lokielse/PassCopy/releases/latest) (or copy your own `build/PassCopy.zip`) and unzip it.
 2. **Move `PassCopy.app` to `/Applications` first.** If you open it from Downloads, macOS runs it from a temporary location and launch-at-login breaks after a restart.
 3. Open it. When macOS says it can't verify the developer, go to **System Settings → Privacy & Security** and click **Open Anyway**.
    Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/PassCopy.app`
@@ -75,3 +75,13 @@ swift build && "$(swift build --show-bin-path)/PassCopy" --snapshot /tmp/passcop
 `--snapshot` renders every screen offscreen, in light and dark mode, to PNG files. It uses a throwaway vault and does not touch the keychain. `PASSCOPY_VAULT_PATH=/tmp/dev.passcopy` points a dev run at a separate vault.
 
 Regenerate the app icon with `make icon`.
+
+## Releases
+
+CI (`.github/workflows/ci.yml`) runs `make test` and `make dist` on every pull request (or by hand from the Actions tab), on an Apple Silicon runner, and keeps the zip as a build artifact.
+
+Releases are automated with [release-please](https://github.com/googleapis/release-please), driven by [Conventional Commits](https://www.conventionalcommits.org/) on `main`:
+
+- `fix: …` bumps the patch version, `feat: …` bumps the minor version, `feat!: …` (or a `BREAKING CHANGE:` footer) bumps the major version. Other types (`docs:`, `ci:`, `chore:`, `refactor:`, `test:`) don't trigger a release.
+- With squash merges, the **pull request title** is the commit message, so write it in that form.
+- release-please keeps a "chore(main): release x.y.z" pull request open with the next version, `CHANGELOG.md` and the version in `Resources/Info.plist`. Merging it tags the release, and the `Release` workflow builds `PassCopy.zip` and attaches it to the GitHub release.

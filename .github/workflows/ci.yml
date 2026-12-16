@@ -1,0 +1,41 @@
+name: CI
+
+# Pull requests only: main only changes through squash-merged PRs, and macOS
+# runner minutes are expensive on private repos. Run it by hand if needed.
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and package
+    runs-on: macos-26 # Apple Silicon
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Test
+        run: make test
+
+      - name: Package
+        run: |
+          make dist
+          codesign -v build/PassCopy.app
+          lipo -archs build/PassCopy.app/Contents/MacOS/PassCopy
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PassCopy-${{ github.sha }}
+          path: build/PassCopy.zip
+          if-no-files-found: error
