@@ -8,7 +8,7 @@ endif
 APP := build/PassCopy.app
 BIN = $(shell swift build -c release --arch arm64 --show-bin-path)/PassCopy
 
-.PHONY: test build app install run dist icon clean
+.PHONY: test build app install run dist icon screenshots clean
 
 test:
 	swift test
@@ -49,6 +49,19 @@ dist: app
 	done
 	test -f $(DMG)
 	rm -rf $(DMG_STAGE)
+
+# README images: render the readme-* scenes and copy them to docs/images.
+screenshots:
+	swift build
+	rm -rf build/snapshots
+	"$$(swift build --show-bin-path)/PassCopy" --snapshot build/snapshots
+	rm -rf docs/images && mkdir -p docs/images
+	for f in build/snapshots/readme-*.png; do \
+	  sips -s format jpeg -s formatOptions 82 "$$f" --out "docs/images/$$(basename "$${f%.png}" | sed 's/^readme-//').jpg" >/dev/null; \
+	done
+	sips -s format png -Z 256 Resources/AppIcon.icns --out docs/images/icon.png >/dev/null
+	# Social preview: GitHub wants 1280×640 and under 1 MB.
+	for f in docs/images/social-*.jpg; do sips -z 640 1280 "$$f" >/dev/null; done
 
 icon:
 	swift Scripts/make-icon.swift Resources/AppIcon.icns
