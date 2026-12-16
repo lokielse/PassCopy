@@ -1,3 +1,10 @@
+# SwiftUI's property-wrapper macros (@State etc.) need Xcode's macro plugins; the
+# Command Line Tools alone can't build the app target. Use Xcode if it is installed.
+XCODE_DEV := /Applications/Xcode.app/Contents/Developer
+ifneq ($(wildcard $(XCODE_DEV)),)
+export DEVELOPER_DIR ?= $(XCODE_DEV)
+endif
+
 APP := build/PassCopy.app
 BIN = $(shell swift build -c release --arch arm64 --show-bin-path)/PassCopy
 

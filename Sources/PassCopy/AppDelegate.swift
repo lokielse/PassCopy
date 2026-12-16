@@ -1,10 +1,47 @@
 import AppKit
+import PassCopyCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var services: AppServices!
     private var statusMenu: StatusMenu?
+    private var mainWindow: MainWindowController!
+    private var lockTriggers: LockTriggers?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        statusMenu = StatusMenu()
+        let session = Session(file: VaultFile(url: Self.vaultURL), keyStore: KeychainVaultKeyStore(), biometrics: LABiometricAuth())
+        services = AppServices(session: session, clipboard: ClipboardManager(pasteboard: SystemPasteboard()))
+        mainWindow = MainWindowController(services: services)
+        services.openMainWindow = { [weak self] in self?.mainWindow.show() }
+
+        statusMenu = StatusMenu(
+            session: session,
+            openQuickAccess: {},
+            openMain: { [weak self] in self?.mainWindow.show() },
+            lock: { session.lock() },
+            openSettings: { [weak self] in self?.services.openSettings() })
+
+        lockTriggers = LockTriggers { session.lock() }
+        LaunchAtLogin.configureDefaultIfNeeded()
+
+        // First run: there's no vault yet, so show onboarding right away.
+        if session.state == .noVault { mainWindow.show() }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        services?.session.lock()
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        mainWindow.show()
+        return false
+    }
+
+    /// `PASSCOPY_VAULT_PATH` overrides the vault location (development only).
+    static var vaultURL: URL {
+        if let path = ProcessInfo.processInfo.environment["PASSCOPY_VAULT_PATH"], !path.isEmpty {
+            return URL(fileURLWithPath: path)
+        }
+        return VaultFile.defaultURL
     }
 }
