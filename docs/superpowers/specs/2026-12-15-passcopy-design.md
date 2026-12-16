@@ -184,7 +184,7 @@ The user's words: the UI/UX must be **refined and closely imitate 1Password**. T
 
 - Swift Package Manager project (no `.xcodeproj`) plus a `Makefile` (or script) that builds release, assembles `PassCopy.app` with `Info.plist` (`LSUIElement=YES`) and an icon, ad-hoc signs it, and optionally copies it to `/Applications`. *(Builder's call; keeps the repo plain-text and buildable from the terminal.)*
 - Command Line Tools are the active developer directory, and Xcode.app is installed too. The build should work with either.
-- A `make dist` (or equivalent) produces a zip of `PassCopy.app` for copying to other Macs, created with `ditto -c -k --keepParent` (plain `zip` can break the bundle signature).
+- `make dist` produces `PassCopy.dmg`: a drag-to-install disk image holding `PassCopy.app` and a link to `/Applications`, built with `hdiutil` (no third-party tools). Releases attach it automatically (see README).
 - README: build steps, install steps, the Gatekeeper workaround, and the keychain "Always Allow" note.
 
 ## Testing expectations
