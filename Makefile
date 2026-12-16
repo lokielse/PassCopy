@@ -33,9 +33,22 @@ install: app
 run: install
 	open /Applications/PassCopy.app
 
+# Drag-to-install disk image: the app next to a link to /Applications.
+DMG := build/PassCopy.dmg
+DMG_STAGE := build/dmg
+
 dist: app
-	rm -f build/PassCopy.zip
-	ditto -c -k --norsrc --noextattr --keepParent $(APP) build/PassCopy.zip
+	rm -rf $(DMG_STAGE) $(DMG)
+	mkdir -p $(DMG_STAGE)
+	ditto --norsrc --noextattr $(APP) $(DMG_STAGE)/PassCopy.app
+	ln -s /Applications $(DMG_STAGE)/Applications
+	# hdiutil sometimes fails with "Resource busy" on CI runners; retry.
+	for i in 1 2 3; do \
+	  hdiutil create -volname PassCopy -srcfolder $(DMG_STAGE) -fs HFS+ -format UDZO -ov $(DMG) && break; \
+	  sleep 3; \
+	done
+	test -f $(DMG)
+	rm -rf $(DMG_STAGE)
 
 icon:
 	swift Scripts/make-icon.swift Resources/AppIcon.icns
