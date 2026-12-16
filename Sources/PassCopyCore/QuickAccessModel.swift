@@ -5,7 +5,7 @@ import Observation
 @MainActor @Observable
 public final class QuickAccessModel {
     public var query: String = "" {
-        didSet { refresh() }
+        didSet { if query != oldValue { refresh() } }
     }
     public private(set) var results: [Item] = []
     public private(set) var selectedIndex: Int?

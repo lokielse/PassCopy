@@ -34,6 +34,13 @@ import Testing
         #expect(m.results.count == 3)
     }
 
+    @Test func settingSameQueryKeepsSelection() throws {
+        let (m, _) = try makeModel()
+        m.moveDown()
+        m.query = m.query // e.g. a text field writing back an unchanged value
+        #expect(m.selectedIndex == 1)
+    }
+
     @Test func moveClampsAtEnds() throws {
         let (m, _) = try makeModel()
         m.moveUp()

@@ -7,21 +7,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusMenu: StatusMenu?
     private var mainWindow: MainWindowController!
     private var lockTriggers: LockTriggers?
+    private var quickAccess: QuickAccessController!
+    private var hotKey: GlobalHotKey?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let session = Session(file: VaultFile(url: Self.vaultURL), keyStore: KeychainVaultKeyStore(), biometrics: LABiometricAuth())
         services = AppServices(session: session, clipboard: ClipboardManager(pasteboard: SystemPasteboard()))
         mainWindow = MainWindowController(services: services)
         services.openMainWindow = { [weak self] in self?.mainWindow.show() }
+        quickAccess = QuickAccessController(services: services)
+        hotKey = GlobalHotKey(keyCode: GlobalHotKey.quickAccess.keyCode, modifiers: GlobalHotKey.quickAccess.modifiers) { [weak self] in
+            self?.quickAccess.toggle()
+        }
 
         statusMenu = StatusMenu(
             session: session,
-            openQuickAccess: {},
+            openQuickAccess: { [weak self] in self?.quickAccess.show() },
             openMain: { [weak self] in self?.mainWindow.show() },
             lock: { session.lock() },
             openSettings: { [weak self] in self?.services.openSettings() })
 
-        lockTriggers = LockTriggers { session.lock() }
+        lockTriggers = LockTriggers { [weak self] in
+            session.lock()
+            self?.quickAccess.hide()
+        }
         LaunchAtLogin.configureDefaultIfNeeded()
 
         // First run: there's no vault yet, so show onboarding right away.

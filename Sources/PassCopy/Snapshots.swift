@@ -64,10 +64,28 @@ enum Snapshots {
             AnyView(ItemEditorView(item: s.session.items.first, onSaved: { _ in })
                 .environment(s).environment(s.session))
         },
+        Scene(name: "quick-access", size: QuickAccessController.panelSize) { s in quickAccess(s, query: "", moveDown: 1) },
+        Scene(name: "quick-access-search", size: QuickAccessController.panelSize) { s in quickAccess(s, query: "g", moveDown: 0) },
+        Scene(name: "quick-access-empty", size: QuickAccessController.panelSize) { s in quickAccess(s, query: "zzz", moveDown: 0) },
+        Scene(name: "quick-access-copied", size: QuickAccessController.panelSize) { s in quickAccess(s, query: "", moveDown: 0, copied: true) },
+        Scene(name: "quick-access-locked", size: QuickAccessController.panelSize) { s in quickAccess(s, query: "", moveDown: 0) },
         Scene(name: "generator", size: CGSize(width: 340, height: 230)) { _ in
             AnyView(PasswordGeneratorView(onUse: { _ in }))
         },
     ]
+
+    static func quickAccess(_ s: AppServices, query: String, moveDown: Int, copied: Bool = false) -> AnyView {
+        let model = QuickAccessModel(session: s.session, clipboard: s.clipboard)
+        model.reset()
+        model.query = query
+        for _ in 0..<moveDown { model.moveDown() }
+        let presentation = QuickAccessPresentation()
+        presentation.isPresented = true
+        if copied { presentation.copiedMessage = "Password copied" }
+        return AnyView(QuickAccessView(model: model, presentation: presentation, onUnlocked: {}, onSetUp: {})
+            .environment(s).environment(s.session)
+            .background(Color(nsColor: .systemTeal).opacity(0.35)))
+    }
 
     static func rootView(_ s: AppServices) -> some View {
         RootView().environment(s).environment(s.session)
@@ -76,7 +94,7 @@ enum Snapshots {
     static func state(for scene: String) -> Session.State {
         switch scene {
         case "onboarding": .noVault
-        case "lock": .locked
+        case "lock", "quick-access-locked": .locked
         default: .unlocked
         }
     }
