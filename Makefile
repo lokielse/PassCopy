@@ -35,7 +35,7 @@ run: install
 
 dist: app
 	rm -f build/PassCopy.zip
-	ditto -c -k --keepParent $(APP) build/PassCopy.zip
+	ditto -c -k --norsrc --noextattr --keepParent $(APP) build/PassCopy.zip
 
 icon:
 	swift Scripts/make-icon.swift Resources/AppIcon.icns
