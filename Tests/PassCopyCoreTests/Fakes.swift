@@ -28,3 +28,17 @@ func makeTempDir() -> URL {
     try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     return url
 }
+final class FakePasteboard: Pasteboard, @unchecked Sendable {
+    var changeCount = 0
+    var contents: String?
+    func writeSecret(_ value: String) -> Int {
+        contents = value
+        changeCount += 1
+        return changeCount
+    }
+    func clear() {
+        contents = nil
+        changeCount += 1
+    }
+}
+
