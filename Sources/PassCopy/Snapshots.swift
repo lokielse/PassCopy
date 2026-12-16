@@ -43,7 +43,7 @@ enum Snapshots {
         ItemDraft(title: "GitLab (corp)", password: "Tr0ub4dor&3!x", username: "jdoe", website: "gitlab.corp.example.com", notes: "Use SSO for web; this is for CLI tokens."),
         ItemDraft(title: "Jenkins", password: "c0rrect-horse"),
         ItemDraft(title: "Grafana prod", password: "Gr@fana2026", username: "admin", website: "grafana.prod.example.com"),
-        ItemDraft(title: "公司 VPN", password: "vpn#Pass123"),
+        ItemDraft(title: "Corp VPN", password: "vpn#Pass123"),
         ItemDraft(title: "AWS Console", password: "aws!Secret9", username: "jdoe@example.com"),
         ItemDraft(title: "Database (staging)", password: "pg_stag1ng!", username: "postgres"),
         ItemDraft(title: "Wi-Fi Office", password: "office-wifi-2026"),
