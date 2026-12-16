@@ -78,15 +78,21 @@ If your job means typing the same handful of passwords all day — the VPN, GitL
 
 Requires an **Apple Silicon Mac** (M1 or later) with **macOS 14 Sonoma or later**.
 
-1. **[Download PassCopy.dmg](https://github.com/lokielse/PassCopy/releases/latest/download/PassCopy.dmg)** and open it.
-2. **Drag PassCopy onto the Applications folder**, then eject the disk image.
-3. Open PassCopy from Applications. Because the app isn't signed with a paid Apple Developer ID, macOS will say it can't verify the developer the first time:
-   go to **System Settings → Privacy & Security** and click **Open Anyway**.
-   Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/PassCopy.app`
+**Easiest — one line in Terminal** (no security warning, also used to update):
 
-> Don't run PassCopy from the disk image or the Downloads folder — launch at login stops working after a restart.
+```sh
+curl -fsSL https://raw.githubusercontent.com/lokielse/PassCopy/main/Scripts/install.sh | bash
+```
 
-**After an update**, the first Touch ID unlock may ask: *"PassCopy wants to use your confidential information stored in 'PassCopy' in your keychain."* Enter your **Mac login password** and click **Always Allow**. Each unsigned build looks like a new app to the keychain, so this happens once per update.
+**Or download the disk image:**
+
+1. **[Download PassCopy.dmg](https://github.com/lokielse/PassCopy/releases/latest/download/PassCopy.dmg)**, open it and **drag PassCopy onto the Applications folder**.
+2. Open PassCopy from Applications. Because the app isn't signed with a paid Apple Developer ID, macOS blocks it the first time:
+   - **macOS 15 or later:** click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+   - **macOS 14:** Control-click PassCopy in Applications, choose **Open**, then click **Open**.
+   - **Or in Terminal:** `xattr -dr com.apple.quarantine /Applications/PassCopy.app`
+
+📖 **[Step-by-step install guide and troubleshooting](docs/install.md)** — including the "damaged and can't be opened" message and the keychain prompt after updates.
 
 ## How to use
 
