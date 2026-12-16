@@ -32,6 +32,13 @@ public final class QuickAccessModel {
         selectedIndex = results.isEmpty ? nil : 0
     }
 
+    /// Drops all decrypted results (call on lock/hide).
+    public func clear() {
+        if !query.isEmpty { query = "" }
+        results = []
+        selectedIndex = nil
+    }
+
     public func moveUp() {
         guard let i = selectedIndex else { return }
         selectedIndex = max(i - 1, 0)

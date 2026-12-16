@@ -31,6 +31,8 @@ public final class Session {
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var vaultKey: SymmetricKey?
     @ObservationIgnored private var envelope: VaultEnvelope?
+    /// Bumped by every `lock()`; async unlocks that straddle a lock are discarded.
+    @ObservationIgnored private var lockGeneration = 0
 
     public init(file: VaultFile, keyStore: VaultKeyStore, biometrics: BiometricAuthenticating,
                 iterations: Int = VaultCrypto.defaultIterations, now: @escaping () -> Date = Date.init) {
@@ -67,7 +69,9 @@ public final class Session {
 
     public func unlockWithBiometrics() async throws {
         guard keyStore.hasKey, biometrics.isAvailable else { throw VaultError.biometricsUnavailable }
+        let generation = lockGeneration
         try await biometrics.authenticate(reason: "unlock PassCopy")
+        guard generation == lockGeneration else { throw VaultError.locked }
         guard let raw = try keyStore.load() else { throw VaultError.biometricsUnavailable }
         let env = try file.read()
         let key = SymmetricKey(data: raw)
@@ -82,6 +86,7 @@ public final class Session {
     }
 
     public func lock() {
+        lockGeneration += 1
         items = []
         vaultKey = nil
         envelope = nil
@@ -158,12 +163,21 @@ public final class Session {
                              envelope: env, vaultKey: key, items: imported)
     }
 
+    /// Replaces the vault. Requires the current vault to be unlocked (or no vault yet).
     public func commitImport(_ preview: ImportPreview) throws {
+        guard state != .locked else { throw VaultError.locked }
+        let refreshBiometricKey = keyStore.hasKey
         try file.write(preview.envelope)
-        if keyStore.hasKey {
-            try keyStore.save(preview.vaultKey.withUnsafeBytes { Data($0) })
-        }
+        // The file is now the imported vault: memory must follow before anything else can fail.
         becomeUnlocked(envelope: preview.envelope, key: preview.vaultKey, items: preview.items)
+        if refreshBiometricKey {
+            do {
+                try keyStore.save(preview.vaultKey.withUnsafeBytes { Data($0) })
+            } catch {
+                try? keyStore.delete()
+            }
+            isBiometricUnlockEnabled = keyStore.hasKey
+        }
     }
 
     // MARK: - Private

@@ -146,7 +146,7 @@ struct QuickAccessView: View {
                 }
                 Spacer()
             }
-            UnlockForm(compact: true, onUnlocked: onUnlocked)
+            UnlockForm(surface: .quickAccess, compact: true, onUnlocked: onUnlocked)
                 .padding(.top, 16)
                 .id(presentation.showCount) // fresh form (and Touch ID prompt) per open
         }

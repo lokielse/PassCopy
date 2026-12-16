@@ -13,7 +13,7 @@ struct LockView: View {
                 .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .padding(.top, 6)
-            UnlockForm()
+            UnlockForm(surface: .mainWindow)
                 .frame(width: 300)
                 .padding(.top, 24)
             Spacer()

@@ -75,6 +75,13 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .onChange(of: session.state) { _, state in
+            // Locking discards any decrypted import preview and closes vault sheets.
+            if state != .unlocked {
+                pendingImport = nil
+                sheet = nil
+            }
+        }
         .frame(width: 480)
         .fixedSize(horizontal: false, vertical: true)
         .sheet(item: $sheet) { kind in

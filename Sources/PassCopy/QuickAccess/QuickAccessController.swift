@@ -35,6 +35,7 @@ final class QuickAccessController {
     }
 
     func show() {
+        if services.session.state == .locked { services.biometricGate.request(.quickAccess) }
         isHiding = false
         model.reset()
         presentation.copiedMessage = nil
@@ -65,7 +66,7 @@ final class QuickAccessController {
                 guard let self, self.isHiding else { return }
                 self.panel.orderOut(nil)
                 self.isHiding = false
-                self.model.query = ""
+                self.model.clear() // don't keep decrypted results around while hidden
             }
         })
     }
@@ -113,7 +114,11 @@ final class QuickAccessController {
             let modifiers = event.modifierFlags
             let windowNumber = event.windowNumber
             let consumed = MainActor.assumeIsolated {
-                self?.handleKey(keyCode: keyCode, characters: characters, modifiers: modifiers, windowNumber: windowNumber) ?? false
+                guard let self else { return false }
+                // An input method (e.g. Pinyin) is composing: arrows/Return/Esc belong to it.
+                let isComposing = (self.panel.firstResponder as? NSTextView)?.hasMarkedText() ?? false
+                return self.handleKey(keyCode: keyCode, characters: characters, modifiers: modifiers,
+                                      windowNumber: windowNumber, isComposing: isComposing)
             }
             return consumed ? nil : event
         }
@@ -125,10 +130,11 @@ final class QuickAccessController {
     }
 
     /// Returns true when the event was consumed.
-    private func handleKey(keyCode: UInt16, characters: String?, modifiers: NSEvent.ModifierFlags, windowNumber: Int) -> Bool {
+    private func handleKey(keyCode: UInt16, characters: String?, modifiers: NSEvent.ModifierFlags,
+                           windowNumber: Int, isComposing: Bool) -> Bool {
         guard windowNumber == panel.windowNumber else { return false }
         guard let command = QuickAccessCommand.from(
-            keyCode: keyCode, charactersIgnoringModifiers: characters, modifiers: modifiers)
+            keyCode: keyCode, charactersIgnoringModifiers: characters, modifiers: modifiers, isComposing: isComposing)
         else { return false }
 
         if command == .dismiss { hide(); return true }

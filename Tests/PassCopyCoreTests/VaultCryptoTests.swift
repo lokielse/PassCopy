@@ -97,3 +97,28 @@ private func sampleItems() -> [Item] {
         #expect(bytes(a).count == 32)
     }
 }
+
+@Suite struct VaultKDFValidationTests {
+    private func envelope(mutate: (inout VaultEnvelope) -> Void) throws -> Data {
+        var env = try VaultCrypto.create(items: [], vaultKey: VaultCrypto.newVaultKey(), password: "master-pass", iterations: 1_000)
+        mutate(&env)
+        return try VaultCrypto.encode(env)
+    }
+
+    @Test(arguments: [0, -1, 20_000_001, Int(UInt32.max) + 1])
+    func decodeRejectsBadIterations(_ iterations: Int) throws {
+        let data = try envelope { $0.kdf.iterations = iterations }
+        #expect(throws: VaultError.corrupted) { try VaultCrypto.decode(data) }
+    }
+
+    @Test func decodeRejectsEmptySaltAndUnknownAlgorithm() throws {
+        #expect(throws: VaultError.corrupted) { try VaultCrypto.decode(try envelope { $0.kdf.salt = Data() }) }
+        #expect(throws: VaultError.corrupted) { try VaultCrypto.decode(try envelope { $0.kdf.algorithm = "MD5" }) }
+    }
+
+    @Test func unwrapKeyRejectsBadKDFWithoutCrashing() throws {
+        var env = try VaultCrypto.create(items: [], vaultKey: VaultCrypto.newVaultKey(), password: "master-pass", iterations: 1_000)
+        env.kdf.iterations = 0
+        #expect(throws: VaultError.corrupted) { try VaultCrypto.unwrapKey(env, password: "master-pass") }
+    }
+}

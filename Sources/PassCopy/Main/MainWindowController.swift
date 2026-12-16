@@ -11,6 +11,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     }
 
     func show() {
+        if services.session.state == .locked { services.biometricGate.request(.mainWindow) }
         let window = self.window ?? makeWindow()
         self.window = window
         NSApp.activate()

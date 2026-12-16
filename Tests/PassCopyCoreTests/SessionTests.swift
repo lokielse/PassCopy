@@ -229,4 +229,53 @@ import Testing
         try await b.unlockWithBiometrics()
         #expect(b.items.map(\.title) == ["A1"])
     }
+
+    @Test func lockDuringBiometricPromptStaysLocked() async throws {
+        let ks = FakeKeyStore()
+        let bio = FakeBiometrics()
+        let s = makeSession(keyStore: ks, biometrics: bio)
+        try s.createVault(masterPassword: "password1")
+        try s.setBiometricUnlock(enabled: true, masterPassword: "password1")
+        s.lock()
+        bio.duringPrompt = { s.lock() } // e.g. screen locks while the prompt is up
+        await #expect(throws: VaultError.locked) { try await s.unlockWithBiometrics() }
+        #expect(s.state == .locked)
+        #expect(s.items.isEmpty)
+    }
+
+    @Test func commitImportAfterLockIsRejected() throws {
+        let a = makeSession(url: dir.appendingPathComponent("a.passcopy"))
+        try a.createVault(masterPassword: "aaaaaaaa")
+        let exportURL = dir.appendingPathComponent("export.passcopy")
+        try a.exportVault(to: exportURL)
+        let b = makeSession()
+        try b.createVault(masterPassword: "bbbbbbbb")
+        let before = try Data(contentsOf: url)
+        let preview = try b.previewImport(from: exportURL, password: "aaaaaaaa")
+        b.lock()
+        #expect(throws: VaultError.locked) { try b.commitImport(preview) }
+        #expect(b.state == .locked)
+        #expect(try Data(contentsOf: url) == before)
+    }
+
+    @Test func commitImportSurvivesKeychainFailure() throws {
+        let a = makeSession(url: dir.appendingPathComponent("a.passcopy"))
+        try a.createVault(masterPassword: "aaaaaaaa")
+        try a.add(ItemDraft(title: "A1", password: "1"))
+        let exportURL = dir.appendingPathComponent("export.passcopy")
+        try a.exportVault(to: exportURL)
+
+        let ks = FakeKeyStore()
+        let b = makeSession(keyStore: ks)
+        try b.createVault(masterPassword: "bbbbbbbb")
+        try b.setBiometricUnlock(enabled: true, masterPassword: "bbbbbbbb")
+        ks.failSaves = true
+        try b.commitImport(try b.previewImport(from: exportURL, password: "aaaaaaaa"))
+        #expect(!b.isBiometricUnlockEnabled)
+        try b.add(ItemDraft(title: "B-new", password: "2"))
+
+        let reloaded = makeSession()
+        try reloaded.unlock(masterPassword: "aaaaaaaa")
+        #expect(Set(reloaded.items.map(\.title)) == ["A1", "B-new"])
+    }
 }

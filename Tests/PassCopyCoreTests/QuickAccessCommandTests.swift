@@ -29,4 +29,15 @@ import Testing
         #expect(cmd(35, "p") == nil)
         #expect(cmd(0, "a") == nil)
     }
+
+    @Test func navigationKeysGoToInputMethodWhileComposing() {
+        let from = { (code: UInt16, chars: String?, mods: NSEvent.ModifierFlags) in
+            QuickAccessCommand.from(keyCode: code, charactersIgnoringModifiers: chars, modifiers: mods, isComposing: true)
+        }
+        #expect(from(126, nil, []) == nil)
+        #expect(from(125, nil, []) == nil)
+        #expect(from(53, nil, []) == nil)
+        #expect(from(36, "\r", []) == nil)
+        #expect(from(8, "c", [.command, .shift]) == .copyPassword)
+    }
 }

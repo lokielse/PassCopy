@@ -27,17 +27,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             session: session,
             openQuickAccess: { [weak self] in self?.quickAccess.show() },
             openMain: { [weak self] in self?.mainWindow.show() },
-            lock: { session.lock() },
+            lock: { [weak self] in self?.lockNow() },
             openSettings: { [weak self] in self?.services.openSettings() })
 
-        lockTriggers = LockTriggers { [weak self] in
-            session.lock()
-            self?.quickAccess.hide()
-        }
+        lockTriggers = LockTriggers { [weak self] in self?.lockNow() }
         LaunchAtLogin.configureDefaultIfNeeded()
 
         // First run: there's no vault yet, so show onboarding right away.
         if session.state == .noVault { mainWindow.show() }
+    }
+
+    /// Locks the vault and drops every decrypted copy held by the UI.
+    private func lockNow() {
+        services.session.lock()
+        quickAccess.hide()
     }
 
     func applicationWillTerminate(_ notification: Notification) {

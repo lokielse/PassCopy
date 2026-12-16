@@ -89,4 +89,13 @@ import Testing
         #expect(m.selectedIndex == 1)
         #expect(!m.perform(.swallow))
     }
+
+    @Test func clearDropsDecryptedResults() throws {
+        let (m, s) = try makeModel()
+        s.lock()
+        m.clear()
+        #expect(m.results.isEmpty)
+        #expect(m.selectedIndex == nil)
+        #expect(m.query.isEmpty)
+    }
 }

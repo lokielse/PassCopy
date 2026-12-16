@@ -4,7 +4,9 @@ import SwiftUI
 /// Master-password field + Touch ID button. Shared by the lock screen and Quick Access.
 struct UnlockForm: View {
     @Environment(Session.self) private var session
-    var autoTriggerBiometrics = true
+    @Environment(AppServices.self) private var services
+    /// Touch ID starts automatically only when the gate holds a request for this surface.
+    var surface: BiometricPromptGate.Surface
     var compact = false
     var onUnlocked: () -> Void = {}
 
@@ -12,7 +14,6 @@ struct UnlockForm: View {
     @State private var error: String?
     @State private var shakes: CGFloat = 0
     @State private var busy = false
-    @State private var didAutoTrigger = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -56,11 +57,14 @@ struct UnlockForm: View {
         }
         .onAppear {
             focused = true
-            if autoTriggerBiometrics && !didAutoTrigger && session.isBiometricUnlockEnabled && session.isBiometricsAvailable {
-                didAutoTrigger = true
-                unlockWithBiometrics()
-            }
+            autoTriggerIfRequested()
         }
+        .onChange(of: services.biometricGate.pending) { autoTriggerIfRequested() }
+    }
+
+    private func autoTriggerIfRequested() {
+        guard session.state == .locked, services.biometricGate.consume(surface) else { return }
+        if session.isBiometricUnlockEnabled && session.isBiometricsAvailable { unlockWithBiometrics() }
     }
 
     private func submitPassword() {
@@ -96,6 +100,10 @@ struct UnlockForm: View {
                 onUnlocked()
             } catch VaultError.biometricKeyInvalid {
                 error = "Touch ID needs to be set up again. Enter your master password."
+            } catch VaultError.corrupted {
+                error = "The vault file could not be read."
+            } catch VaultError.unsupportedVersion {
+                error = "This vault was created by a newer version of PassCopy."
             } catch {
                 // Cancelled or failed: fall back to the password field silently.
             }

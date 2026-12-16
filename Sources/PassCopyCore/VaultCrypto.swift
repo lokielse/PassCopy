@@ -34,6 +34,16 @@ public enum VaultCrypto {
     public static let defaultIterations = 600_000
     static let kdfAlgorithm = "PBKDF2-HMAC-SHA256"
     static let saltLength = 16
+    /// Upper bound for iterations read from a file; guards against traps and multi-minute hangs.
+    static let maxIterations = 20_000_000
+
+    /// Rejects KDF parameters that would trap or hang key derivation.
+    static func validate(_ kdf: KDFParams) throws {
+        guard kdf.algorithm == kdfAlgorithm,
+              (1...maxIterations).contains(kdf.iterations),
+              !kdf.salt.isEmpty
+        else { throw VaultError.corrupted }
+    }
 
     public static func newVaultKey() -> SymmetricKey {
         SymmetricKey(size: .bits256)
@@ -68,6 +78,7 @@ public enum VaultCrypto {
     }
 
     public static func unwrapKey(_ envelope: VaultEnvelope, password: String) throws -> SymmetricKey {
+        try validate(envelope.kdf)
         let kek = deriveKey(password: password, salt: envelope.kdf.salt, iterations: envelope.kdf.iterations)
         do {
             let box = try AES.GCM.SealedBox(combined: envelope.wrappedKey)
@@ -117,6 +128,7 @@ public enum VaultCrypto {
         guard let envelope = try? JSONDecoder().decode(VaultEnvelope.self, from: data) else {
             throw VaultError.corrupted
         }
+        try validate(envelope.kdf)
         return envelope
     }
 

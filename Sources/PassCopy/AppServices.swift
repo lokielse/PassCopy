@@ -7,6 +7,7 @@ import PassCopyCore
 final class AppServices {
     let session: Session
     @ObservationIgnored let clipboard: ClipboardManager
+    let biometricGate = BiometricPromptGate()
     @ObservationIgnored var openMainWindow: () -> Void = {}
     @ObservationIgnored var openSettings: () -> Void = {}
 
