@@ -1,0 +1,5 @@
+docs/superpowers/plans/
+.build/
+build/
+.DS_Store
+.superpowers/
